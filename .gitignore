@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*_qc.json
+*.mp4
+*.mov
+!docs/**

@@ -1,0 +1,143 @@
+{
+ "1": {
+  "class_type": "VHS_LoadVideoPath",
+  "_meta": {
+   "title": "Even plate (every 2nd frame)"
+  },
+  "inputs": {
+   "video": "PATH/TO/your_render.mp4",
+   "force_rate": 0,
+   "custom_width": 0,
+   "custom_height": 0,
+   "frame_load_cap": 0,
+   "skip_first_frames": 0,
+   "select_every_nth": 2,
+   "format": "None"
+  }
+ },
+ "2": {
+  "class_type": "FrameInterpolationModelLoader",
+  "inputs": {
+   "model_name": "rife_v4.25.safetensors"
+  }
+ },
+ "3": {
+  "class_type": "FrameInterpolate",
+  "inputs": {
+   "interp_model": [
+    "2",
+    0
+   ],
+   "images": [
+    "1",
+    0
+   ],
+   "multiplier": 2
+  }
+ },
+ "4": {
+  "class_type": "VHS_LoadVideoPath",
+  "_meta": {
+   "title": "Full render (all frames + audio)"
+  },
+  "inputs": {
+   "video": "PATH/TO/your_render.mp4",
+   "force_rate": 0,
+   "custom_width": 0,
+   "custom_height": 0,
+   "frame_load_cap": 0,
+   "skip_first_frames": 0,
+   "select_every_nth": 1,
+   "format": "None"
+  }
+ },
+ "9": {
+  "class_type": "PrimitiveStringMultiline",
+  "_meta": {
+   "title": "Frames to rebuild (repair_odd from gen_qc.py)"
+  },
+  "inputs": {
+   "value": "1, 5, 9, 13"
+  }
+ },
+ "5": {
+  "class_type": "GetImagesFromBatchIndexed",
+  "inputs": {
+   "images": [
+    "3",
+    0
+   ],
+   "indexes": [
+    "9",
+    0
+   ]
+  }
+ },
+ "6": {
+  "class_type": "InsertImagesToBatchIndexed",
+  "inputs": {
+   "original_images": [
+    "4",
+    0
+   ],
+   "images_to_insert": [
+    "5",
+    0
+   ],
+   "indexes": [
+    "9",
+    0
+   ],
+   "mode": "replace"
+  }
+ },
+ "7": {
+  "class_type": "VHS_VideoCombine",
+  "_meta": {
+   "title": "Review copy (H.264)"
+  },
+  "inputs": {
+   "images": [
+    "6",
+    0
+   ],
+   "audio": [
+    "4",
+    2
+   ],
+   "frame_rate": 24,
+   "loop_count": 0,
+   "filename_prefix": "cadence_repair/repaired",
+   "format": "video/h264-mp4",
+   "pix_fmt": "yuv420p",
+   "crf": 10,
+   "save_metadata": true,
+   "trim_to_audio": false,
+   "pingpong": false,
+   "save_output": true
+  }
+ },
+ "8": {
+  "class_type": "VHS_VideoCombine",
+  "_meta": {
+   "title": "Master (ProRes)"
+  },
+  "inputs": {
+   "images": [
+    "6",
+    0
+   ],
+   "audio": [
+    "4",
+    2
+   ],
+   "frame_rate": 24,
+   "loop_count": 0,
+   "filename_prefix": "cadence_repair/repaired_master",
+   "format": "video/ProRes",
+   "profile": "hq",
+   "pingpong": false,
+   "save_output": true
+  }
+ }
+}
